@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CinePulse — Book Movie Tickets Online</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<!-- ─── HEADER ─── -->
+<header class="header">
+  <div class="logo" onclick="scrollTo(0,0)">CINE<span>PULSE</span></div>
+  <button class="city-btn" onclick="openCityModal()">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+    <span id="current-city">Chennai</span> ▾
+  </button>
+  <div class="search-bar">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" placeholder="Search for Movies, Events, Plays, Sports and Activities" id="search-input" oninput="handleSearch(this.value)">
+  </div>
+  <nav class="nav-links">
+    <button class="nav-link active" onclick="setNavActive(this,'movies')">Movies</button>
+    <button class="nav-link" onclick="setNavActive(this,'stream')">Stream</button>
+    <button class="nav-link" onclick="setNavActive(this,'events')">Events</button>
+    <button class="nav-link" onclick="setNavActive(this,'plays')">Plays</button>
+    <button class="nav-link" onclick="setNavActive(this,'sports')">Sports</button>
+  </nav>
+  <div class="user-menu-wrapper">
+    <button class="sign-btn" onclick="toggleUserMenu()">Sign In</button>
+    <div id="user-menu-dropdown" class="user-menu-dropdown" style="display:none;">
+      <div class="user-menu-header" id="user-menu-header"></div>
+      <div class="user-menu-divider"></div>
+      <button class="user-menu-item" onclick="openMyBookings()">
+        <span>🎬 My Bookings</span>
+      </button>
+      <div class="user-menu-divider"></div>
+      <button class="user-menu-item logout" onclick="handleLogout()">
+        <span>🚪 Logout</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ─── OFFER TICKER ─── -->
+<div class="offer-bar">
+  <div class="offer-scroll" id="offer-scroll"></div>
+</div>
+
+<!-- ─── HERO BANNER ─── -->
+<div class="hero" id="hero">
+  <div class="hero-slides" id="hero-slides"></div>
+  <div class="hero-dots" id="hero-dots"></div>
+  <div class="hero-arrows">
+    <div class="hero-arrow" onclick="heroNav(-1)">▲</div>
+    <div class="hero-arrow" onclick="heroNav(1)">▼</div>
+  </div>
+</div>
+
+<!-- ─── MAIN ─── -->
+<div class="main">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="filter-section">
+      <div class="filter-title">
+        <span>Filters</span>
+      </div>
+      <div class="filter-title">
+        Languages
+        <span class="filter-clear" onclick="clearFilter('lang')">Clear</span>
+      </div>
+      <div id="lang-filter-chips"></div>
+      <div class="sidebar-divider" style="margin:12px 0;"></div>
+      <div class="filter-title">
+        Genres
+        <span class="filter-clear" onclick="clearFilter('genre')">Clear</span>
+      </div>
+      <div id="genre-filter-chips"></div>
+      <div class="sidebar-divider" style="margin:12px 0;"></div>
+      <div class="filter-title">
+        Format
+        <span class="filter-clear" onclick="clearFilter('format')">Clear</span>
+      </div>
+      <div id="format-filter-chips"></div>
+    </div>
+    <button class="browse-cinema-btn" onclick="toast('Browse by cinemas — Coming soon!','gold')">Browse by Cinemas</button>
+    <div class="online-users">
+      <div class="live-badge"><div class="live-dot"></div> Live Now</div>
+      <div class="online-count" id="online-count">1,247</div>
+      <div class="online-label">users booking right now</div>
+      <div class="online-bar"><div class="online-fill" id="online-fill" style="width:68%;"></div></div>
+    </div>
+  </aside>
+
+  <!-- CONTENT -->
+  <main class="content">
+
+    <!-- PROMO BANNER -->
+    <div class="promo-banner">
+      <div class="promo-text">
+        <div class="promo-title">🎬 Book 2 Tickets & Get ₹150 OFF</div>
+        <div class="promo-sub">Valid on select cinemas · Applicable only once per new user</div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">USE CODE</div>
+        <div class="promo-code" onclick="copyCode('CINE150')">CINE150</div>
+      </div>
+    </div>
+
+    <!-- LANGUAGE TABS -->
+    <div class="lang-tabs" id="lang-tabs"></div>
+
+    <!-- NOW SHOWING -->
+    <div class="section-head">
+      <div class="section-title" id="now-showing-title">Movies in Chennai</div>
+      <div class="see-all" onclick="showAllMovies()">See All ›</div>
+    </div>
+    <div class="genre-chips" id="genre-chips"></div>
+    <div class="movies-grid" id="movies-grid"></div>
+
+    <!-- COMING SOON -->
+    <div class="section-head">
+      <div class="section-title">Coming Soon</div>
+      <div class="see-all" onclick="toast('Explore upcoming movies — Coming soon!','gold')">Explore Upcoming Movies ›</div>
+    </div>
+    <div class="carousel-wrap">
+      <div class="carousel-arrow left" onclick="scrollCarousel(-1)">◀</div>
+      <div class="carousel-scroll" id="coming-scroll"></div>
+      <div class="carousel-arrow right" onclick="scrollCarousel(1)">▶</div>
+    </div>
+
+    <!-- EXPLORE BY LANGUAGE -->
+    <div class="section-head" style="margin-top:8px;">
+      <div class="section-title">Explore Latest Movies by Language</div>
+    </div>
+    <div class="genre-chips" id="explore-lang-chips"></div>
+
+    <!-- EXPLORE BY GENRE -->
+    <div class="section-head">
+      <div class="section-title">Explore Latest Movies by Genre</div>
+    </div>
+    <div class="genre-chips" id="explore-genre-chips"></div>
+
+  </main>
+</div>
+
+<!-- ─── BOOKING MODAL ─── -->
+<div class="modal-overlay" id="booking-modal">
+  <div class="modal" style="max-width:700px;">
+    <div style="display:flex;justify-content:flex-end;padding:12px 12px 0;">
+      <div class="modal-close" onclick="closeModal()">✕</div>
+    </div>
+    <div class="modal-header" id="modal-header"></div>
+    <div class="modal-body" style="max-height:600px;overflow-y:auto;">
+      
+      <!-- DATE & TIME SELECTION -->
+      <div class="modal-section-label">Select Date</div>
+      <div class="date-row" id="modal-dates"></div>
+      
+      <div class="modal-section-label" style="margin-top:16px;">Select Showtime</div>
+      <div class="time-grid" id="modal-times"></div>
+      
+      <!-- SCREEN & SEATS SECTION -->
+      <div id="seats-section" style="display:none;margin-top:20px;">
+        <div class="modal-section-label">Select Seats</div>
+        
+        <!-- SCREEN -->
+        <div style="text-align:center;margin:16px 0;">
+          <div class="screen">SCREEN</div>
+        </div>
+        
+        <!-- SEATS LAYOUT -->
+        <div class="seats-container" id="seats-container"></div>
+        
+        <!-- SEAT LEGEND -->
+        <div class="seat-legend">
+          <div class="legend-item">
+            <div class="seat-box available"></div>
+            <span>Available</span>
+          </div>
+          <div class="legend-item">
+            <div class="seat-box selected"></div>
+            <span>Selected</span>
+          </div>
+          <div class="legend-item">
+            <div class="seat-box booked"></div>
+            <span>Booked</span>
+          </div>
+        </div>
+        
+        <!-- SELECTED SEATS INFO -->
+        <div id="selected-seats-info" style="margin-top:12px;padding:12px;background:var(--surface2);border-radius:8px;display:none;">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">Selected Seats</div>
+          <div id="selected-seats-list" style="font-size:14px;font-weight:600;color:var(--gold);"></div>
+        </div>
+      </div>
+      
+    </div>
+    
+    <div class="modal-footer">
+      <div>
+        <div class="modal-price">₹<span id="modal-price">0</span></div>
+        <div style="font-size:11px;color:var(--muted);" id="selected-info">Select date & time to proceed</div>
+      </div>
+      <button class="proceed-btn" id="proceed-btn" onclick="proceedBooking()" disabled>Book Tickets</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── CITY MODAL ─── -->
+<div class="modal-overlay" id="city-modal">
+  <div class="city-modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <div style="font-size:16px;font-weight:700;">Select Your City</div>
+      <div class="modal-close" onclick="closeCityModal()">✕</div>
+    </div>
+    <div class="city-search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" placeholder="Search for your city" id="city-search-input" oninput="filterCities(this.value)">
+    </div>
+    <div class="detect-btn" onclick="detectCity()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+      Detect my location
+    </div>
+    <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin:16px 0 12px;">Popular Cities</div>
+    <div class="city-grid" id="city-grid"></div>
+    <div style="text-align:center;margin-top:8px;">
+      <span style="font-size:13px;color:var(--red);cursor:pointer;font-weight:600;">View All Cities ›</span>
+    </div>
+  </div>
+</div>
+
+<!-- ─── AUTH MODALS ─── -->
+<!-- SIGN IN MODAL -->
+<div class="modal-overlay" id="signin-modal">
+  <div class="modal" style="max-width:400px;">
+    <div style="display:flex;justify-content:flex-end;padding:12px 12px 0;">
+      <div class="modal-close" onclick="closeAuthModal()">✕</div>
+    </div>
+    <div style="padding:24px;text-align:center;">
+      <div style="font-size:24px;font-weight:700;margin-bottom:8px;">Sign In</div>
+      <div style="color:var(--muted);margin-bottom:24px;">Welcome back to CinePulse</div>
+      
+      <form id="signin-form" onsubmit="handleSignIn(event)">
+        <div style="margin-bottom:16px;">
+          <input type="email" id="signin-email" placeholder="Email address" required style="width:100%;padding:12px;border:1px solid var(--border);border-radius:6px;font-size:13px;">
+        </div>
+        <div style="margin-bottom:16px;">
+          <input type="password" id="signin-password" placeholder="Password" required style="width:100%;padding:12px;border:1px solid var(--border);border-radius:6px;font-size:13px;">
+        </div>
+        <button type="submit" class="proceed-btn" style="width:100%;margin-bottom:12px;">Sign In</button>
+      </form>
+      
+      <div style="font-size:13px;color:var(--muted);">
+        Don't have an account? <span style="color:var(--primary);cursor:pointer;font-weight:600;" onclick="switchAuthMode('signup')">Sign Up</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SIGN UP MODAL -->
+<div class="modal-overlay" id="signup-modal">
+  <div class="modal" style="max-width:400px;">
+    <div style="display:flex;justify-content:flex-end;padding:12px 12px 0;">
+      <div class="modal-close" onclick="closeAuthModal()">✕</div>
+    </div>
+    <div style="padding:24px;text-align:center;">
+      <div style="font-size:24px;font-weight:700;margin-bottom:8px;">Create Account</div>
+      <div style="color:var(--muted);margin-bottom:24px;">Join CinePulse for easy bookings</div>
+      
+      <form id="signup-form" onsubmit="handleSignUp(event)">
+        <div style="margin-bottom:16px;">
+          <input type="text" id="signup-name" placeholder="Full name" required style="width:100%;padding:12px;border:1px solid var(--border);border-radius:6px;font-size:13px;">
+        </div>
+        <div style="margin-bottom:16px;">
+          <input type="email" id="signup-email" placeholder="Email address" required style="width:100%;padding:12px;border:1px solid var(--border);border-radius:6px;font-size:13px;">
+        </div>
+        <div style="margin-bottom:16px;">
+          <input type="password" id="signup-password" placeholder="Password (min 6 chars)" required minlength="6" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:6px;font-size:13px;">
+        </div>
+        <div style="margin-bottom:16px;">
+          <input type="password" id="signup-confirm" placeholder="Confirm password" required style="width:100%;padding:12px;border:1px solid var(--border);border-radius:6px;font-size:13px;">
+        </div>
+        <button type="submit" class="proceed-btn" style="width:100%;margin-bottom:12px;">Create Account</button>
+      </form>
+      
+      <div style="font-size:13px;color:var(--muted);">
+        Already have an account? <span style="color:var(--primary);cursor:pointer;font-weight:600;" onclick="switchAuthMode('signin')">Sign In</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ─── SEARCH RESULTS MODAL ─── -->
+<div class="modal-overlay" id="search-modal">
+  <div class="modal" style="max-width:900px;max-height:85vh;display:flex;flex-direction:column;">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:16px;border-bottom:1px solid var(--surface2);">
+      <div style="font-size:18px;font-weight:700;">🔍 Search Results</div>
+      <div class="modal-close" onclick="closeSearchModal()">✕</div>
+    </div>
+    <div class="modal-body" style="flex:1;overflow-y:auto;padding:0;">
+      <div id="search-results-container" style="padding:20px;">
+        <div style="text-align:center;color:var(--muted);padding:40px 16px;">Start typing to search...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── MY BOOKINGS MODAL ─── -->
+<div class="modal-overlay" id="bookings-modal">
+  <div class="modal" style="max-width:700px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:16px;border-bottom:1px solid var(--surface2);">
+      <div style="font-size:18px;font-weight:700;">🎬 My Bookings</div>
+      <div class="modal-close" onclick="closeMyBookings()">✕</div>
+    </div>
+    <div class="modal-body" style="max-height:600px;overflow-y:auto;padding:0;">
+      <div id="bookings-list" style="padding:16px;">
+        <div style="text-align:center;color:var(--muted);padding:40px 16px;">Loading bookings...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toasts" id="toasts"></div>
+
+<script src="/js/script.js"></script>
+</body>
+</html>

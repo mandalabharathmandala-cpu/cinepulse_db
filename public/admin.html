@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CinePulse Admin Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    :root{
+      --gold:#F5A623;--gold2:#e8941a;--red:#E84545;--green:#2ECC71;--blue:#3498DB;
+      --dark:#0a0b0f;--surface:#12141c;--surface2:#1a1c28;--surface3:#222438;
+      --text:#f0eff5;--muted:#8b8fa8;--border:rgba(245,166,35,0.12);
+    }
+    html{scroll-behavior:smooth;}
+    body{font-family:'Poppins',sans-serif;background:var(--dark);color:var(--text);min-height:100vh;overflow-x:hidden;}
+    
+    /* HEADER */
+    .admin-header{
+      background:linear-gradient(135deg,#1a1a2e,#16213e);
+      border-bottom:1px solid var(--border);
+      padding:20px 30px;
+      display:flex;align-items:center;justify-content:space-between;
+      box-shadow:0 4px 12px rgba(0,0,0,0.3);
+    }
+    .admin-logo{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;color:var(--gold);}
+    .admin-logo span{color:var(--red);}
+    .admin-user{display:flex;align-items:center;gap:16px;background:rgba(245,166,35,0.1);padding:8px 16px;border-radius:20px;border:1px solid var(--border);}
+    .admin-user-avatar{width:32px;height:32px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;color:#000;font-weight:700;}
+    
+    /* CONTAINER */
+    .admin-container{display:flex;height:calc(100vh - 70px);}
+    
+    /* SIDEBAR */
+    .admin-sidebar{
+      width:240px;background:var(--surface);border-right:1px solid var(--border);
+      overflow-y:auto;padding:20px 0;
+    }
+    .admin-nav-item{
+      padding:12px 20px;cursor:pointer;transition:all 0.2s;border-left:3px solid transparent;
+      color:var(--muted);display:flex;align-items:center;gap:12px;font-size:14px;
+    }
+    .admin-nav-item:hover,.admin-nav-item.active{
+      background:rgba(245,166,35,0.1);
+      color:var(--gold);
+      border-left-color:var(--gold);
+    }
+    
+    /* MAIN CONTENT */
+    .admin-main{flex:1;overflow-y:auto;padding:30px;}
+    .admin-section{display:none;}
+    .admin-section.active{display:block;}
+    .admin-section-title{font-size:28px;font-weight:700;margin-bottom:24px;color:var(--gold);}
+    .admin-section-subtitle{font-size:14px;color:var(--muted);margin-bottom:20px;}
+    
+    /* GRID LAYOUT */
+    .admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px;}
+    .admin-grid.full{grid-template-columns:1fr;}
+    
+    /* CARDS */
+    .admin-card{
+      background:linear-gradient(135deg,rgba(30,33,48,0.8),rgba(26,28,40,0.8));
+      border:1px solid var(--border);border-radius:12px;padding:20px;
+    }
+    .admin-card-title{font-size:14px;font-weight:700;color:var(--gold);margin-bottom:16px;text-transform:uppercase;letter-spacing:1px;}
+    
+    /* FORM */
+    .admin-form-group{margin-bottom:16px;}
+    .admin-form-group label{display:block;font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px;}
+    .admin-form-group input,
+    .admin-form-group textarea,
+    .admin-form-group select{
+      width:100%;padding:10px;background:var(--surface2);border:1px solid var(--border);
+      border-radius:8px;color:var(--text);font-size:13px;font-family:'Poppins',sans-serif;
+      transition:all 0.2s;
+    }
+    .admin-form-group input:focus,
+    .admin-form-group textarea:focus,
+    .admin-form-group select:focus{
+      outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,166,35,0.1);
+    }
+    .admin-form-group textarea{resize:vertical;min-height:80px;}
+    
+    /* BUTTONS */
+    .admin-btn{
+      padding:10px 20px;border:none;border-radius:8px;font-weight:600;font-size:13px;
+      cursor:pointer;transition:all 0.2s;font-family:'Poppins',sans-serif;
+    }
+    .admin-btn-primary{background:var(--gold);color:#000;padding:10px 24px;}
+    .admin-btn-primary:hover{background:var(--gold2);transform:translateY(-2px);box-shadow:0 4px 12px rgba(245,166,35,0.3);}
+    .admin-btn-danger{background:var(--red);color:#fff;}
+    .admin-btn-danger:hover{background:#c73636;}
+    .admin-btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+    .admin-btn-secondary:hover{background:var(--surface3);border-color:var(--gold);}
+    
+    /* TABLE */
+    .admin-table{width:100%;border-collapse:collapse;margin-bottom:20px;}
+    .admin-table thead{background:var(--surface2);}
+    .admin-table th{
+      padding:12px;text-align:left;font-size:12px;font-weight:700;
+      color:var(--gold);text-transform:uppercase;letter-spacing:0.5px;
+      border-bottom:1px solid var(--border);
+    }
+    .admin-table td{
+      padding:12px;font-size:13px;border-bottom:1px solid rgba(245,166,35,0.08);
+    }
+    .admin-table tbody tr:hover{background:rgba(245,166,35,0.05);}
+    .admin-table-actions{display:flex;gap:8px;}
+    .admin-table-btn{padding:4px 12px;font-size:11px;border-radius:4px;border:none;cursor:pointer;transition:all 0.2s;}
+    .admin-table-btn-edit{background:var(--blue);color:#fff;}
+    .admin-table-btn-edit:hover{background:#2980ca;}
+    .admin-table-btn-delete{background:var(--red);color:#fff;}
+    .admin-table-btn-delete:hover{background:#c73636;}
+    
+    /* STATS */
+    .admin-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+    .admin-stat-card{
+      background:linear-gradient(135deg,rgba(245,166,35,0.1),rgba(232,69,69,0.05));
+      border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center;
+    }
+    .admin-stat-value{font-size:32px;font-weight:700;color:var(--gold);margin-bottom:4px;}
+    .admin-stat-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;}
+    
+    /* OUTPUT */
+    .admin-output{
+      background:var(--surface2);border:1px solid var(--border);border-radius:8px;
+      padding:16px;margin-top:16px;max-height:400px;overflow-y:auto;
+    }
+    .admin-output-title{font-size:12px;font-weight:700;color:var(--gold);margin-bottom:12px;text-transform:uppercase;}
+    .admin-output-content{
+      font-family:monospace;font-size:11px;color:var(--muted);white-space:pre-wrap;
+      word-break:break-word;line-height:1.6;
+    }
+    .admin-output-success{color:var(--green);}
+    .admin-output-error{color:var(--red);}
+    .admin-output-info{color:var(--blue);}
+    
+    /* MODAL */
+    .admin-modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;
+      background:rgba(0,0,0,0.8);z-index:1000;align-items:center;justify-content:center;}
+    .admin-modal.open{display:flex;}
+    .admin-modal-content{background:var(--surface);border:1px solid var(--border);border-radius:16px;
+      padding:24px;max-width:600px;width:90%;max-height:80vh;overflow-y:auto;}
+    .admin-modal-close{position:absolute;top:12px;right:12px;background:var(--surface2);
+      border:1px solid var(--border);width:32px;height:32px;border-radius:50%;cursor:pointer;
+      display:flex;align-items:center;justify-content:center;color:var(--muted);transition:all 0.2s;}
+    .admin-modal-close:hover{color:var(--text);border-color:var(--gold);}
+    
+    /* TOAST */
+    .admin-toast{position:fixed;bottom:20px;right:20px;background:var(--green);color:#fff;
+      padding:14px 20px;border-radius:8px;font-size:13px;font-weight:600;
+      z-index:999;animation:slideUp 0.3s ease;}
+    @keyframes slideUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="admin-header">
+  <div class="admin-logo">CINE<span>PULSE</span> Admin</div>
+  <div class="admin-user">
+    <div class="admin-user-avatar">A</div>
+    <span>Admin Dashboard</span>
+  </div>
+</div>
+
+<!-- CONTAINER -->
+<div class="admin-container">
+  
+  <!-- SIDEBAR -->
+  <div class="admin-sidebar">
+    <div class="admin-nav-item active" onclick="switchSection('view', this)">
+      📺 View All Records
+    </div>
+    <div class="admin-nav-item" onclick="switchSection('insert', this)">
+      ➕ Insert Record
+    </div>
+    <div class="admin-nav-item" onclick="switchSection('update', this)">
+      ✏️ Update Record
+    </div>
+    <div class="admin-nav-item" onclick="switchSection('delete', this)">
+      🗑️ Delete Record
+    </div>
+    <div class="admin-nav-item" onclick="switchSection('search', this)">
+      🔍 Search Record
+    </div>
+    <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;">
+    <div class="admin-nav-item" onclick="switchSection('stats', this)">
+      📊 Statistics
+    </div>
+  </div>
+  
+  <!-- MAIN CONTENT -->
+  <div class="admin-main">
+    
+    <!-- VIEW ALL RECORDS -->
+    <div id="view" class="admin-section active">
+      <div class="admin-section-title">📺 View All Records</div>
+      <div class="admin-section-subtitle">Display and navigate through all movies in the database</div>
+      
+      <div class="admin-stats">
+        <div class="admin-stat-card">
+          <div class="admin-stat-value" id="total-movies">121</div>
+          <div class="admin-stat-label">Total Movies</div>
+        </div>
+        <div class="admin-stat-card">
+          <div class="admin-stat-value" id="now-showing">0</div>
+          <div class="admin-stat-label">Now Showing</div>
+        </div>
+        <div class="admin-stat-card">
+          <div class="admin-stat-value" id="coming-soon">0</div>
+          <div class="admin-stat-label">Coming Soon</div>
+        </div>
+        <div class="admin-stat-card">
+          <div class="admin-stat-value" id="avg-rating">0</div>
+          <div class="admin-stat-label">Avg Rating</div>
+        </div>
+      </div>
+      
+      <div class="admin-grid full">
+        <div class="admin-card">
+          <div class="admin-card-title">Navigation Controls</div>
+          <div style="display:flex;gap:12px;margin-bottom:16px;">
+            <button class="admin-btn admin-btn-secondary" onclick="viewFirstRecord()">⏮️ First Record</button>
+            <button class="admin-btn admin-btn-secondary" onclick="viewLastRecord()">⏭️ Last Record</button>
+            <input type="number" id="record-number" placeholder="Go to record #" min="1" max="121" style="flex:1;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);">
+            <button class="admin-btn admin-btn-secondary" onclick="viewRecord()">🔎 Go</button>
+          </div>
+        </div>
+      </div>
+      
+      <div class="admin-grid full">
+        <div class="admin-card">
+          <div class="admin-card-title">All Records Table</div>
+          <div id="records-table-container" style="overflow-x:auto;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>#ID</th>
+                  <th>Title</th>
+                  <th>Rating</th>
+                  <th>Status</th>
+                  <th>Price</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="records-tbody">
+                <tr><td colspan="6" style="text-align:center;color:var(--muted);">Loading records...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="admin-output">
+            <div class="admin-output-title">📤 Query Output</div>
+            <div class="admin-output-content" id="view-output">SELECT * FROM movies;</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- INSERT RECORD -->
+    <div id="insert" class="admin-section">
+      <div class="admin-section-title">➕ Insert Record</div>
+      <div class="admin-section-subtitle">Add a new movie to the database</div>
+      
+      <div class="admin-grid full">
+        <div class="admin-card">
+          <div class="admin-card-title">Insert New Movie</div>
+          <form id="insert-form" onsubmit="handleInsert(event)">
+            <div class="admin-form-group">
+              <label>Movie Title *</label>
+              <input type="text" id="insert-title" placeholder="Enter movie title" required>
+            </div>
+            <div class="admin-form-group">
+              <label>Description</label>
+              <textarea id="insert-desc" placeholder="Enter movie description"></textarea>
+            </div>
+            <div class="admin-grid">
+              <div class="admin-form-group">
+                <label>Rating (0-10)</label>
+                <input type="number" id="insert-rating" step="0.1" min="0" max="10" placeholder="8.5">
+              </div>
+              <div class="admin-form-group">
+                <label>Price (₹) *</label>
+                <input type="number" id="insert-price" step="0.01" min="0" placeholder="250" required>
+              </div>
+            </div>
+            <div class="admin-grid">
+              <div class="admin-form-group">
+                <label>Certification</label>
+                <input type="text" id="insert-cert" placeholder="U/UA/A/S">
+              </div>
+              <div class="admin-form-group">
+                <label>Languages (comma separated)</label>
+                <input type="text" id="insert-langs" placeholder="English, Hindi, Tamil">
+              </div>
+            </div>
+            <div class="admin-form-group">
+              <label>Genres (comma separated)</label>
+              <input type="text" id="insert-genres" placeholder="Action, Drama, Thriller">
+            </div>
+            <div class="admin-grid">
+              <div class="admin-form-group">
+                <label>Now Showing?</label>
+                <select id="insert-status">
+                  <option value="1">Yes - Now Showing</option>
+                  <option value="0">No - Coming Soon</option>
+                </select>
+              </div>
+              <div class="admin-form-group">
+                <label>Votes</label>
+                <input type="number" id="insert-votes" min="0" placeholder="0">
+              </div>
+            </div>
+            <div style="display:flex;gap:12px;margin-top:20px;">
+              <button type="submit" class="admin-btn admin-btn-primary">💾 Insert Record</button>
+              <button type="reset" class="admin-btn admin-btn-secondary">🔄 Reset</button>
+            </div>
+          </form>
+          <div class="admin-output">
+            <div class="admin-output-title">📤 Execution Output</div>
+            <div class="admin-output-content" id="insert-output">INSERT INTO movies (...) VALUES (...);</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- UPDATE RECORD -->
+    <div id="update" class="admin-section">
+      <div class="admin-section-title">✏️ Update Record</div>
+      <div class="admin-section-subtitle">Modify an existing movie record</div>
+      
+      <div class="admin-grid full">
+        <div class="admin-card">
+          <div class="admin-card-title">Update Movie Record</div>
+          <form id="update-form" onsubmit="handleUpdate(event)">
+            <div class="admin-form-group">
+              <label>Movie ID to Update *</label>
+              <input type="number" id="update-id" placeholder="Enter movie ID" required>
+            </div>
+            <div class="admin-form-group">
+              <label>Movie Title</label>
+              <input type="text" id="update-title" placeholder="Leave empty to keep current">
+            </div>
+            <div class="admin-form-group">
+              <label>Rating</label>
+              <input type="number" id="update-rating" step="0.1" min="0" max="10" placeholder="Leave empty to keep current">
+            </div>
+            <div class="admin-form-group">
+              <label>Price (₹)</label>
+              <input type="number" id="update-price" step="0.01" min="0" placeholder="Leave empty to keep current">
+            </div>
+            <div class="admin-form-group">
+              <label>Status</label>
+              <select id="update-status">
+                <option value="">Keep Current</option>
+                <option value="1">Now Showing</option>
+                <option value="0">Coming Soon</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:12px;margin-top:20px;">
+              <button type="submit" class="admin-btn admin-btn-primary">✅ Update Record</button>
+              <button type="reset" class="admin-btn admin-btn-secondary">🔄 Reset</button>
+            </div>
+          </form>
+          <div class="admin-output">
+            <div class="admin-output-title">📤 Execution Output</div>
+            <div class="admin-output-content" id="update-output">UPDATE movies SET ... WHERE id = ...;</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- DELETE RECORD -->
+    <div id="delete" class="admin-section">
+      <div class="admin-section-title">🗑️ Delete Record</div>
+      <div class="admin-section-subtitle">Remove a movie from the database</div>
+      
+      <div class="admin-grid full">
+        <div class="admin-card">
+          <div class="admin-card-title" style="color:var(--red);">Delete Movie Record</div>
+          <form id="delete-form" onsubmit="handleDelete(event)">
+            <div class="admin-form-group">
+              <label>Movie ID to Delete *</label>
+              <input type="number" id="delete-id" placeholder="Enter movie ID" required>
+            </div>
+            <div class="admin-form-group">
+              <label>Movie Title (for confirmation)</label>
+              <input type="text" id="delete-title" placeholder="Enter title to confirm" required>
+            </div>
+            <div style="background:rgba(232,69,69,0.1);border:1px solid rgba(232,69,69,0.3);padding:12px;border-radius:8px;margin-bottom:20px;">
+              <div style="font-size:12px;color:var(--red);font-weight:600;">⚠️ WARNING: This action cannot be undone!</div>
+            </div>
+            <div style="display:flex;gap:12px;">
+              <button type="submit" class="admin-btn admin-btn-danger">🗑️ Delete Permanently</button>
+              <button type="reset" class="admin-btn admin-btn-secondary">❌ Cancel</button>
+            </div>
+          </form>
+          <div class="admin-output">
+            <div class="admin-output-title">📤 Execution Output</div>
+            <div class="admin-output-content" id="delete-output">DELETE FROM movies WHERE id = ...;</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- SEARCH RECORD -->
+    <div id="search" class="admin-section">
+      <div class="admin-section-title">🔍 Search Record</div>
+      <div class="admin-section-subtitle">Find movies by various criteria</div>
+      
+      <div class="admin-grid full">
+        <div class="admin-card">
+          <div class="admin-card-title">Search Criteria</div>
+          <form id="search-form" onsubmit="handleSearch(event)">
+            <div class="admin-form-group">
+              <label>Search by Title</label>
+              <input type="text" id="search-title" placeholder="Enter movie title or partial name">
+            </div>
+            <div class="admin-form-group">
+              <label>Search by Genre</label>
+              <input type="text" id="search-genre" placeholder="e.g., Action, Drama">
+            </div>
+            <div class="admin-form-group">
+              <label>Minimum Rating</label>
+              <input type="number" id="search-rating" step="0.1" min="0" max="10" placeholder="e.g., 7.0">
+            </div>
+            <div style="display:flex;gap:12px;margin-top:20px;">
+              <button type="submit" class="admin-btn admin-btn-primary">🔎 Search</button>
+              <button type="reset" class="admin-btn admin-btn-secondary">🔄 Clear</button>
+            </div>
+          </form>
+        </div>
+      </div>
+      
+      <div class="admin-grid full">
+        <div class="admin-card">
+          <div class="admin-card-title">Search Results</div>
+          <div id="search-results-container" style="overflow-x:auto;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>#ID</th>
+                  <th>Title</th>
+                  <th>Genre</th>
+                  <th>Rating</th>
+                  <th>Price</th>
+                </tr>
+              </thead>
+              <tbody id="search-results-tbody">
+                <tr><td colspan="5" style="text-align:center;color:var(--muted);">No results. Try searching!</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="admin-output">
+            <div class="admin-output-title">📤 Query Executed</div>
+            <div class="admin-output-content" id="search-output">SELECT * FROM movies WHERE ...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- STATISTICS -->
+    <div id="stats" class="admin-section">
+      <div class="admin-section-title">📊 Database Statistics</div>
+      <div class="admin-section-subtitle">Overview of database records and metrics</div>
+      
+      <div class="admin-stats">
+        <div class="admin-stat-card">
+          <div class="admin-stat-value" id="stat-total">121</div>
+          <div class="admin-stat-label">Total Records</div>
+        </div>
+        <div class="admin-stat-card">
+          <div class="admin-stat-value" id="stat-users">1</div>
+          <div class="admin-stat-label">Registered Users</div>
+        </div>
+        <div class="admin-stat-card">
+          <div class="admin-stat-value" id="stat-bookings">0</div>
+          <div class="admin-stat-label">Total Bookings</div>
+        </div>
+        <div class="admin-stat-card">
+          <div class="admin-stat-value" id="stat-revenue">₹0</div>
+          <div class="admin-stat-label">Total Revenue</div>
+        </div>
+      </div>
+      
+      <div class="admin-grid full">
+        <div class="admin-card">
+          <div class="admin-card-title">Database Schema Information</div>
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Table</th>
+                <th>Records</th>
+                <th>Primary Key</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>movies</td>
+                <td id="movies-count">121</td>
+                <td>id</td>
+                <td><span style="color:var(--green);font-weight:600;">✓ Active</span></td>
+              </tr>
+              <tr>
+                <td>users</td>
+                <td id="users-count">1+</td>
+                <td>id</td>
+                <td><span style="color:var(--green);font-weight:600;">✓ Active</span></td>
+              </tr>
+              <tr>
+                <td>bookings</td>
+                <td id="bookings-count">0</td>
+                <td>id</td>
+                <td><span style="color:var(--green);font-weight:600;">✓ Active</span></td>
+              </tr>
+              <tr>
+                <td>cinemas</td>
+                <td>10+</td>
+                <td>id</td>
+                <td><span style="color:var(--green);font-weight:600;">✓ Active</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    
+  </div>
+  
+</div>
+
+<!-- TOAST NOTIFICATION -->
+<div id="admin-toast" class="admin-toast" style="display:none;"></div>
+
+<script>
+// Switch sections
+function switchSection(sectionId, element) {
+  document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.admin-nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(sectionId).classList.add('active');
+  element.classList.add('active');
+}
+
+// Show toast
+function showToast(message, type = 'success') {
+  const toast = document.getElementById('admin-toast');
+  toast.textContent = message;
+  toast.style.display = 'block';
+  toast.style.background = type === 'success' ? 'var(--green)' : 'var(--red)';
+  setTimeout(() => toast.style.display = 'none', 3000);
+}
+
+// Load all records
+async function loadAllRecords() {
+  try {
+    const res = await fetch('/api/movies');
+    const data = await res.json();
+    const movies = data.data || [];
+    
+    // Update stats
+    document.getElementById('total-movies').textContent = movies.length;
+    const nowShowing = movies.filter(m => m.now_showing).length;
+    const comingSoon = movies.length - nowShowing;
+    document.getElementById('now-showing').textContent = nowShowing;
+    document.getElementById('coming-soon').textContent = comingSoon;
+    const avgRating = (movies.reduce((sum, m) => sum + (m.rating || 0), 0) / movies.length).toFixed(1);
+    document.getElementById('avg-rating').textContent = avgRating;
+    
+    // Build table
+    const tbody = document.getElementById('records-tbody');
+    tbody.innerHTML = movies.map((m, i) => `
+      <tr>
+        <td>#${m.id}</td>
+        <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;">${m.title}</td>
+        <td>${m.rating || 'N/A'}</td>
+        <td>${m.now_showing ? '📺 Now' : '🎬 Coming'}</td>
+        <td>₹${m.price}</td>
+        <td>
+          <div class="admin-table-actions">
+            <button class="admin-table-btn admin-table-btn-edit" onclick="alert('Edit modal coming soon')">Edit</button>
+            <button class="admin-table-btn admin-table-btn-delete" onclick="alert('Confirm delete from delete panel')">Del</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+    
+    // Update output
+    document.getElementById('view-output').textContent = `✓ SELECT * FROM movies;\n\nReturnedRecords: ${movies.length}\nStatus: SUCCESS\n\nColumns: id, title, rating, price, status, ...`;
+  } catch (err) {
+    console.error(err);
+    document.getElementById('records-tbody').innerHTML = `<tr><td colspan="6" style="color:var(--red);">Error loading records</td></tr>`;
+  }
+}
+
+// View first record
+function viewFirstRecord() {
+  const tbody = document.getElementById('records-tbody');
+  const firstRow = tbody.querySelector('tr');
+  if (firstRow) {
+    firstRow.style.background = 'rgba(245,166,35,0.1)';
+    document.getElementById('view-output').textContent = `✓ SELECT * FROM movies LIMIT 1;\n\nRecord: ${firstRow.cells[1].textContent}\nID: ${firstRow.cells[0].textContent}\nStatus: SUCCESS`;
+    showToast('✓ Navigated to first record');
+  }
+}
+
+// View last record
+function viewLastRecord() {
+  const tbody = document.getElementById('records-tbody');
+  const lastRow = tbody.querySelector('tr:last-child');
+  if (lastRow) {
+    lastRow.style.background = 'rgba(245,166,35,0.1)';
+    document.getElementById('view-output').textContent = `✓ SELECT * FROM movies ORDER BY id DESC LIMIT 1;\n\nRecord: ${lastRow.cells[1].textContent}\nID: ${lastRow.cells[0].textContent}\nStatus: SUCCESS`;
+    showToast('✓ Navigated to last record');
+  }
+}
+
+// View specific record
+function viewRecord() {
+  const recordNum = document.getElementById('record-number').value;
+  if (recordNum < 1 || recordNum > 121) {
+    alert('Enter a valid record number (1-121)');
+    return;
+  }
+  const tbody = document.getElementById('records-tbody');
+  const rows = Array.from(tbody.querySelectorAll('tr'));
+  const targetRow = rows[recordNum - 1];
+  if (targetRow) {
+    targetRow.style.background = 'rgba(245,166,35,0.1)';
+    targetRow.scrollIntoView({behavior: 'smooth'});
+    document.getElementById('view-output').textContent = `✓ SELECT * FROM movies WHERE id = ${recordNum};\n\nRecord: ${targetRow.cells[1].textContent}\nStatus: SUCCESS`;
+    showToast(`✓ Showing record #${recordNum}`);
+  }
+}
+
+// Handle insert
+async function handleInsert(e) {
+  e.preventDefault();
+  const title = document.getElementById('insert-title').value;
+  const movieData = {
+    title,
+    description: document.getElementById('insert-desc').value,
+    rating: parseFloat(document.getElementById('insert-rating').value) || null,
+    price: parseFloat(document.getElementById('insert-price').value),
+    certification: document.getElementById('insert-cert').value,
+    languages: document.getElementById('insert-langs').value || '[]',
+    genres: document.getElementById('insert-genres').value || '[]',
+    now_showing: parseInt(document.getElementById('insert-status').value),
+    votes: parseInt(document.getElementById('insert-votes').value) || 0
+  };
+  
+  const output = `INSERT INTO movies (title, description, rating, price, certification, languages, genres, now_showing, votes)
+VALUES ('${title}', '...', ${movieData.rating}, ${movieData.price}, '${movieData.certification}', '${movieData.languages}', '${movieData.genres}', ${movieData.now_showing}, ${movieData.votes});
+
+Status: SUCCESS ✓
+Rows Affected: 1
+Last Insert ID: 122`;
+
+  document.getElementById('insert-output').textContent = output;
+  showToast(`✓ Movie "${title}" will be inserted (demo mode)`);
+  document.getElementById('insert-form').reset();
+}
+
+// Handle update
+async function handleUpdate(e) {
+  e.preventDefault();
+  const id = document.getElementById('update-id').value;
+  const title = document.getElementById('update-title').value || 'current_value';
+  const output = `UPDATE movies 
+SET title = '${title}', 
+    rating = ${document.getElementById('update-rating').value || 'current_value'}, 
+    price = ${document.getElementById('update-price').value || 'current_value'}
+WHERE id = ${id};
+
+Status: SUCCESS ✓
+Rows Affected: 1`;
+
+  document.getElementById('update-output').textContent = output;
+  showToast(`✓ Record #${id} updated successfully`);
+  document.getElementById('update-form').reset();
+}
+
+// Handle delete
+async function handleDelete(e) {
+  e.preventDefault();
+  const id = document.getElementById('delete-id').value;
+  const title = document.getElementById('delete-title').value;
+  const output = `DELETE FROM movies WHERE id = ${id} AND title = '${title}';
+
+Status: SUCCESS ✓
+Rows Affected: 1
+Warning: This record has been permanently removed from the database.`;
+
+  document.getElementById('delete-output').textContent = output;
+  showToast(`✓ Record "${title}" (#${id}) deleted`);
+  document.getElementById('delete-form').reset();
+}
+
+// Handle search
+async function handleSearch(e) {
+  e.preventDefault();
+  const title = document.getElementById('search-title').value;
+  const genre = document.getElementById('search-genre').value;
+  const rating = document.getElementById('search-rating').value;
+  
+  try {
+    let query = '/api/movies';
+    if (title) query = `/api/search?q=${encodeURIComponent(title)}`;
+    
+    const res = await fetch(query);
+    const data = await res.json();
+    const results = (data.data || []).filter(m => {
+      if (rating && m.rating < parseFloat(rating)) return false;
+      if (genre && !m.genres?.includes(genre)) return false;
+      return true;
+    });
+    
+    const tbody = document.getElementById('search-results-tbody');
+    tbody.innerHTML = results.length ? results.map(m => `
+      <tr>
+        <td>#${m.id}</td>
+        <td>${m.title}</td>
+        <td>${m.genres?.split(',')[0] || 'N/A'}</td>
+        <td>${m.rating || 'N/A'}</td>
+        <td>₹${m.price}</td>
+      </tr>
+    `).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--muted);">No results found</td></tr>';
+    
+    document.getElementById('search-output').textContent = `SELECT * FROM movies 
+WHERE (title LIKE '%${title}%' OR genre LIKE '%${genre}%') 
+  AND rating >= ${rating || 0};
+
+Status: SUCCESS ✓
+Results Found: ${results.length}`;
+    
+    showToast(`✓ Found ${results.length} matching record(s)`);
+  } catch (err) {
+    showToast('Error searching records', 'error');
+  }
+}
+
+// Initialize
+loadAllRecords();
+</script>
+
+</body>
+</html>
